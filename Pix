@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Comprovante — SIMULAÇÃO (Sem Valor Legal)</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --ink: #0f172a;     /* slate-900 */
+      --muted: #475569;   /* slate-600 */
+      --line: #e2e8f0;    /* slate-200 */
+      --brand: #0ea5e9;   /* sky-500 */
+      --ok: #16a34a;      /* green-600 */
+      --warn: #f59e0b;    /* amber-500 */
+      --danger: #dc2626;  /* red-600 */
+      --paper: #ffffff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial;
+      display: grid; place-items: center; padding: 24px;
+    }
+    .container { width: 100%; max-width: 1080px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 24px; }
+    @media (max-width: 980px) { .container { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+      box-shadow: 0 6px 20px rgba(2,6,23,.06);
+    }
+
+    .title { font-size: 18px; font-weight: 800; margin: 0 0 8px; }
+    .subtle { color: var(--muted); font-size: 12px; }
+    .badge { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; border:1px dashed #7dd3fc; background:#e0f2fe; color:#0369a1; font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:.6px; }
+
+    label { display:block; font-size:12px; color: var(--muted); margin: 12px 0 6px; }
+    input, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; background: #f8fafc; color: var(--ink); border: 1px solid var(--line); outline: none; }
+    textarea { resize: vertical; min-height: 80px; }
+    .row { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .actions { display:flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: #f1f5f9; color: var(--ink); cursor:pointer; font-weight:700; }
+    button.primary { background: linear-gradient(180deg, #38bdf8, #0ea5e9); color: white; border-color: #0284c7; }
+
+    /* RECEIPT */
+    .receipt { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 0; overflow: hidden; }
+    .receipt .topbar { display:flex; align-items:center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line); background: #f8fafc; }
+    .bank { display:flex; align-items:center; gap: 12px; }
+    .bank-logo { width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+    .bank-name { font-weight: 900; letter-spacing: .4px; }
+    .status { font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid #86efac; color: #166534; background: #ecfdf5; font-weight: 800; text-transform: uppercase; }
+
+    .headline { padding: 14px 18px; border-bottom: 1px solid var(--line); display:flex; align-items:center; justify-content: space-between; }
+    .headline h2 { margin:0; font-size: 16px; font-weight: 900; letter-spacing: .3px; }
+    .headline .simul { font-size: 12px; font-weight: 800; color: #075985; background: #e0f2fe; border:1px dashed #7dd3fc; padding: 4px 8px; border-radius: 8px; }
+
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 0; }
+    .rowline { display:flex; border-bottom: 1px solid var(--line); }
+    .cell-label { width: 42%; padding: 12px 18px; font-size: 12px; color: var(--muted); background: #fbfdff; }
+    .cell-value { flex: 1; padding: 12px 18px; font-size: 14px; font-weight: 700; letter-spacing: 0.3px; }
+    .mono { font-family: var(--mono); letter-spacing: 0.2px; }
+
+    .message { padding: 14px 18px; background: #f0f9ff; border-top: 1px solid var(--line); }
+    .message strong { color:#0c4a6e; }
+
+    .footer { display:flex; align-items:center; justify-content: space-between; padding: 14px 18px; border-top: 1px solid var(--line); background: #f8fafc; }
+    .legal { font-size: 11px; color: var(--muted); max-width: 72ch; }
+
+    .barcode { width: 100%; height: 38px; background: repeating-linear-gradient(90deg, #000 0 2px, #fff 2px 4px); border-radius: 2px; }
+    .qr { width: 76px; height: 76px; background: 
+      linear-gradient(90deg,#000 50%,transparent 50%),
+      linear-gradient(#000 50%,transparent 50%),
+      linear-gradient(90deg,#000 50%,transparent 50%),
+      linear-gradient(#000 50%,transparent 50%);
+      background-size: 8px 8px, 10px 10px, 20px 20px, 40px 40px;
+      background-position: 0 0, 0 0, 0 0, 0 0;
+      background-repeat: repeat; border: 6px solid #000; }
+
+    .error { color: var(--danger); background: #fee2e2; border: 1px solid #fecaca; padding: 10px 12px; border-radius: 8px; font-size: 13px; }
+
+    @media print {
+      body { background: white; }
+      .container { grid-template-columns: 1fr; }
+      .actions { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- FORM -->
+    <section class="panel">
+      <div class="badge">Simulação — Sem Valor Legal</div>
+      <h1 class="title">Gerador de Comprovante (Brincadeira)</h1>
+      <p class="subtle">Use apenas <strong>dados fictícios</strong> e com <strong>consentimento</strong>. O gerador bloqueia padrões de CPF e termos ofensivos.</p>
+
+      <div id="formErrors" class="error" style="display:none"></div>
+
+      <label>Nome (fictício) do pagador</label>
+      <input id="payerName" placeholder="Ex.: Ana Teste" maxlength="60" />
+
+      <div class="row">
+        <div>
+          <label>ID do pagador (não use CPF; sem 11 dígitos)</label>
+          <input id="payerId" placeholder="Ex.: ana.teste@example.com ou ID-1234" maxlength="60" />
+        </div>
+        <div>
+          <label>Valor (R$)</label>
+          <input id="amount" type="number" min="0" step="0.01" placeholder="Ex.: 59.90" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Instituição (fictícia)</label>
+          <input id="bank" placeholder="Ex.: Banco Demo S.A." maxlength="60" />
+        </div>
+        <div>
+          <label>Chave de destino (fictícia)</label>
+          <input id="destKey" placeholder="Ex.: CHAVE-DEMO-001" maxlength="60" />
+        </div>
+      </div>
+
+      <label>Mensagem (amigável)</label>
+      <textarea id="message" placeholder="Ex.: Valeu pela brincadeira! Isto é só uma simulação."></textarea>
+
+      <div class="actions">
+        <button class="primary" id="btnGenerate">Gerar comprovante</button>
+        <button id="btnReset">Limpar</button>
+        <button id="btnRandom">Exemplo</button>
+        <button id="btnPrint">Imprimir/Salvar PDF</button>
+      </div>
+    </section>
+
+    <!-- RECEIPT -->
+    <section class="receipt" id="receipt">
+      <div class="topbar">
+        <div class="bank">
+          <div class="bank-logo" aria-hidden="true"></div>
+          <div>
+            <div class="bank-name" id="outBank">Banco Demo S.A.</div>
+            <div class="subtle" id="outDate">—</div>
+          </div>
+        </div>
+        <div class="status">Simulação</div>
+      </div>
+
+      <div class="headline">
+        <h2>Comprovante de Transferência</h2>
+        <span class="simul">Sem valor legal</span>
+      </div>
+
+      <div class="grid">
+        <div class="rowline"><div class="cell-label">Pagador</div><div class="cell-value" id="outPayer">—</div></div>
+        <div class="rowline"><div class="cell-label">ID do Pagador</div><div class="cell-value mono" id="outPayerId">—</div></div>
+        <div class="rowline"><div class="cell-label">Chave de Destino</div><div class="cell-value mono" id="outDestKey">—</div></div>
+        <div class="rowline"><div class="cell-label">Valor</div><div class="cell-value mono" id="outAmount">—</div></div>
+        <div class="rowline"><div class="cell-label">Identificador</div><div class="cell-value mono" id="outTxnId">—</div></div>
+        <div class="rowline"><div class="cell-label">Autenticação</div><div class="cell-value mono" id="outAuth">—</div></div>
+      </div>
+
+      <div class="message" id="outMessage" style="display:none">
+        <strong>Mensagem do remetente:</strong>
+        <div id="outMessageText"></div>
+      </div>
+
+      <div class="footer">
+        <div>
+          <div class="legal">⚠️ Documento de <strong>SIMULAÇÃO</strong> para entretenimento/portfólio. Não representa transação real, não deve ser usado como comprovante e não utiliza dados pessoais reais.</div>
+        </div>
+        <div class="qr" aria-label="QR fictício"></div>
+      </div>
+      <div class="barcode" aria-hidden="true"></div>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const forbiddenTerms = [
+      'vagabundo','burro','idiota','imbecil','otario','otário','palhaco','palhaço','viado','bixa','bicha','retardado'
+    ];
+
+    function hasCPF(text) { return /\b\d{11}\b/.test((text||'').replace(/\D/g,'')); }
+    function containsOffense(text) { const t=(text||'').toLowerCase(); return forbiddenTerms.some(term=>t.includes(term)); }
+    function currencyBRL(n) { if (isNaN(n)) return 'R$ 0,00'; return n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+    function randSegment(len){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<len;i++) s+=chars[Math.floor(Math.random()*chars.length)];return s;}
+    function makeTxnId(){return `${randSegment(4)}-${randSegment(4)}-${randSegment(4)}-${randSegment(4)}`}
+    function makeAuth(){return `${randSegment(8)}${randSegment(8)}`}
+
+    function nowBR(){const d=new Date();const opts={timeZone:'America/Recife', dateStyle:'medium', timeStyle:'short'};return new Intl.DateTimeFormat('pt-BR',opts).format(d)}
+    function showError(msg){const el=$('formErrors');el.style.display='block';el.textContent=msg;clearTimeout(showError._t);showError._t=setTimeout(()=>{el.style.display='none'},5000)}
+    function sanitizeMessage(msg){return (msg||'').replace(/\s+/g,' ').trim().slice(0,180)}
+
+    function generate(){
+      const payerName=$('payerName').value.trim();
+      const payerId=$('payerId').value.trim();
+      const amountVal=parseFloat($('amount').value);
+      const bank=$('bank').value.trim()||'Banco Demo S.A.';
+      const destKey=$('destKey').value.trim();
+      const message=sanitizeMessage($('message').value);
+
+      if(hasCPF(payerId)) return showError('⚠️ Não use CPF ou dados reais. Informe um ID fictício (sem 11 dígitos consecutivos).');
+      if(hasCPF(destKey)) return showError('⚠️ Não use chaves reais (CPF/telefone). Informe uma chave fictícia.');
+      if(containsOffense(message)) return showError('⚠️ Mensagem contém termos potencialmente ofensivos. Use linguagem amigável.');
+      if(!payerName||!payerId||!destKey||isNaN(amountVal)||amountVal<=0) return showError('Preencha nome, ID fictício, chave de destino fictícia e um valor maior que zero.');
+
+      $('outBank').textContent=bank;
+      $('outDate').textContent=nowBR();
+      $('outPayer').textContent=payerName;
+      $('outPayerId').textContent=payerId;
+      $('outDestKey').textContent=destKey;
+      $('outAmount').textContent=currencyBRL(amountVal);
+      $('outTxnId').textContent=makeTxnId();
+      $('outAuth').textContent=makeAuth();
+
+      if(message){ $('outMessage').style.display='block'; $('outMessageText').textContent=message; }
+      else { $('outMessage').style.display='none'; }
+    }
+
+    function resetForm(){
+      ['payerName','payerId','amount','bank','destKey','message'].forEach(id=>$(id).value='');
+      $('outBank').textContent='Banco Demo S.A.';
+      ['outPayer','outPayerId','outDestKey','outAmount','outTxnId','outAuth'].forEach(id=>$(id).textContent='—');
+      $('outMessage').style.display='none';
+      $('outDate').textContent='—';
+    }
+
+    function fillRandom(){
+      $('payerName').value='Fulano Demo';
+      $('payerId').value='ID-FUN-2025';
+      $('amount').value='49.90';
+      $('bank').value='Banco Demo S.A.';
+      $('destKey').value='CHAVE-DEMO-001';
+      $('message').value='Valeu pela brincadeira! Isto é só uma simulação.';
+      generate();
+    }
+
+    $('btnGenerate').addEventListener('click', generate);
+    $('btnReset').addEventListener('click', resetForm);
+    $('btnRandom').addEventListener('click', fillRandom);
+    $('btnPrint').addEventListener('click', () => window.print());
+
+    $('outDate').textContent=nowBR();
+  </script>
+</body>
+</html>
